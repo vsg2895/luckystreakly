@@ -10,12 +10,26 @@ import type { Category } from '@shared/types/category'
  * A self-sizing grid — `auto-fill, minmax(170px, 1fr)` — so the tabs fill the
  * row at every width and wrap onto the next line rather than scrolling off.
  *
+ * FROM `xl` THEY ARE ONE ROW, like winpalack: `grid-flow-col` + `auto-cols-fr`
+ * gives one track per tab, all equal, filling the width. `auto-fill` alone
+ * fits as many 170px tracks as the row holds and pushes the rest onto a second
+ * line — with seven categories in a ~1160px container that is six and one, a
+ * lone tab under a full row. Past MAX_ONE_ROW the wrapping grid is kept: the
+ * tracks would be too narrow to read.
+ *
+ * The tabs carry no `whitespace-nowrap`, which is what makes this safe: a label
+ * too long for its share wraps inside its own pill instead of pushing the row
+ * off the side of the page.
+ *
  * The tabs NAVIGATE rather than filter in place: always the canonical
  * /categories/<slug> route. The query forms (`/?category=`,
  * `/casinos?category=`) are 301'd to it at the edge (lib/seo/redirects.ts), so
  * linking either would spend a redirect per visitor and crawl budget on URLs
  * that resolve elsewhere.
  */
+/** The most tabs one full-width row holds before the tracks get too narrow. */
+const MAX_ONE_ROW = 7
+
 export default function CategoryNav({
   categories,
   selected,
@@ -23,9 +37,16 @@ export default function CategoryNav({
   categories: Category[]
   selected: string
 }) {
+  const oneRow = categories.length <= MAX_ONE_ROW
+
   return (
     <nav aria-label="Casino categories">
-      <ul className="grid grid-cols-1 gap-2.5 sm:grid-cols-[repeat(auto-fill,minmax(170px,1fr))]" role="list">
+      <ul
+        className={`grid grid-cols-1 gap-2.5 sm:grid-cols-[repeat(auto-fill,minmax(170px,1fr))] ${
+          oneRow ? 'xl:auto-cols-fr xl:grid-flow-col xl:grid-cols-none' : ''
+        }`}
+        role="list"
+      >
         {categories.map((c) => {
           const active = c.slug === selected
           return (
