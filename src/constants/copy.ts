@@ -120,7 +120,7 @@ export const COPY = {
     ],
     methodLabel: 'Method',
     // Under the three stages: the cycle closes back on the first.
-    methodLoop: 'And back to the start whenever an operator changes its terms',
+    methodLoop: 'And when an operator changes its terms, the casino goes back to the start of our checks.',
     // ── The hero monitor: what one pass re-reads ─────────────────────────
     // The same three things the FAQ and the method name — no figure this
     // site does not hold.
